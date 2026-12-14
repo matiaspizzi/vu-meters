@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "VU Meters",
+    "slug": "vu-meters",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/vu-icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#000000",
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "com.vumeters.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0d0c0b",
+        "foregroundImage": "./assets/vu-icon-foreground.png"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "name": "VU Meters",
+      "favicon": "./assets/vu-favicon.png",
+      "output": "single"
+    }
+  }
+}
