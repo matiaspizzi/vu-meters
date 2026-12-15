@@ -6,25 +6,28 @@ The same project runs as a web page and as an Android app.
 
 ## Structure
 
-- `web/index.html`: the meters and the whole interface, in a single file with no dependencies. This is the only place to edit them.
+- `skins/`: one file per meter. To add one, see [skins/README.md](skins/README.md).
+- `web/`: the page: controls, audio input and needle movement.
+- `scripts/`: build, local server and checks.
 - `app/`: Expo / React Native project that shows that page in a WebView (Android) or an iframe (web).
 - `app/modules/vu-audio/`: native Kotlin module that measures system audio and the microphone on Android.
 
 ## Web
 
-Open `web/index.html` from `localhost` or over HTTPS; browsers block the microphone on plain HTTP. Add `?demo` to the URL to see the needles move without audio.
-
-To export the static site to `app/dist/`:
+Requires Node 20 or later.
 
 ```bash
-cd app
 npm install
-npm run build:web
+npm run dev
 ```
+
+`npm run dev` serves the page at `http://localhost:8000`; add `/?demo` to see the needles move without audio. `npm run build` writes it to `dist/index.html`, a single file with no dependencies. Serve it from `localhost` or over HTTPS, because browsers block the microphone on plain HTTP.
+
+`npm run check` validates every skin.
 
 ## Android
 
-Requires JDK 17 and the Android SDK. Keep the project in a path without spaces, or the native build fails.
+Requires JDK 17 and the Android SDK. Keep the project in a path without spaces, or the native build fails. After `npm install` in the root of the repository:
 
 ```bash
 cd app
@@ -34,9 +37,11 @@ npx expo prebuild --platform android
 cd android && ./gradlew assembleRelease
 ```
 
-The APK is written to `app/android/app/build/outputs/apk/release/`. It is signed with the template's debug key, which is fine for installing it yourself but not for the Play Store.
+`npm run sync` builds the page and copies it into the app. The APK is written to `app/android/app/build/outputs/apk/release/`. It is signed with the template's debug key, which is fine for installing it yourself but not for the Play Store.
 
 System audio uses Android's playback capture, so the app asks for permission to record or cast. It only measures the level; nothing is recorded or sent. If the music app blocks capture, the meters fall back to the mono output level.
+
+The same Expo project can be exported as a static site to `app/dist/` with `npm run build:web`.
 
 ## Accuracy
 

@@ -6,3 +6,6 @@ node_modules/
 *.key
 *.jks
 .env*
+
+# built page
+dist/
