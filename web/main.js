@@ -1,7 +1,7 @@
 // Page: controls, start screen and animation loop.
 // URL options, meant for building skins: ?skin=<id> shows that one, ?demo feeds synthetic audio, ?level=-20 or ?level=-20,-3 holds the needles still.
 import SKINS from 'virtual:skins';
-import { openAudio, readAudio } from './audio.js';
+import { openAudio, readAudio, readWave } from './audio.js';
 import { createMeter } from './meter.js';
 import { connectApp, inApp, isNativeOpen, openNative, readNative } from './native.js';
 import { setAppPermissions, showPermissions } from './permissions.js';
@@ -112,11 +112,14 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);      // first, so that a skin that fails does not stop the others
   const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now;
+  let live = false;      // whether real samples arrived; otherwise the meter makes up a wave from the level
   if (still) meter.place([still[0], still[1] ?? still[0]]);
   else {
-    if (demo) readDemo(now); else if (isNativeOpen()) readNative(level, now); else readAudio(level);
+    if (demo) readDemo(now);
+    else if (isNativeOpen()) readNative(level, now);
+    else { readAudio(level); live = readWave(meter.wave, 10 ** (gain.value / 20)); }
     meter.move(skin, level.map(l => l + +gain.value), dt, now);
   }
-  meter.draw(skin);
+  meter.draw(skin, live);
 }
 requestAnimationFrame(frame);

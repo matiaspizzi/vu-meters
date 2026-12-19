@@ -1,6 +1,6 @@
 # VU Meters
 
-Analog VU meters, drawn on canvas, that move with the sound. Each one is modelled on photos of real hi-fi equipment: Yamaha M-5000 (silver and black), Technics SE-A1000, McIntosh MC7270, Sony TA-N77ES, Accuphase P-4500, Nagra, Pioneer Spec 2 and Revox B77, plus an LED meter.
+Analog VU meters, drawn on canvas, that move with the sound. Each one is modelled on photos of real hi-fi equipment: Yamaha M-5000 (silver and black), Technics SE-A1000, McIntosh MC7270, Sony TA-N77ES, Accuphase P-4500, Nagra, Pioneer Spec 2 and Revox B77, plus an LED meter and an oscilloscope that draws the waveform.
 
 The same project runs as a web page and as an Android app.
 

@@ -43,6 +43,16 @@ export async function openAudio(kind, onEnded) {
   bufs = analysers.map(a => new Float32Array(a.fftSize));
 }
 
+/** Copies the samples read by the last readAudio() into `wave`, multiplied by `gain`. Returns false when no input is open. */
+export function readWave(wave, gain) {
+  if (!analysers.length) return false;
+  for (let ch = 0; ch < 2; ch++) {
+    const from = bufs[ch], to = wave[ch], skip = from.length - to.length;
+    for (let i = 0; i < to.length; i++) to[i] = from[skip + i] * gain;
+  }
+  return true;
+}
+
 /** Writes the current RMS level of each channel, in dBFS, into `level`. */
 export function readAudio(level) {
   for (let ch = 0; ch < 2; ch++) {
