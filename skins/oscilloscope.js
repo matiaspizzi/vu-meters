@@ -1,4 +1,5 @@
 import { drawLayer, layer, lin, rrect } from './_kit/index.js';
+import { drawTraces } from './_scope.js';
 
 // A bench oscilloscope with a green phosphor screen: the left channel on the upper trace, the right one on the lower trace.
 // It draws `wave`, the real samples, instead of a needle; `db` is only used for the readouts.
@@ -7,7 +8,6 @@ const SCREEN = { x0: 110, y0: 100, x1: 1110, y1: 900 };          // 10 × 8 divi
 const DIV = 100;
 const TRACES = [{ y: 300, label: 'CH1  L' }, { y: 700, label: 'CH2  R' }];
 const VOLTS = 2 * DIV;            // a sample of 1, the digital maximum, rises two divisions
-const SHOWN = 960;                // samples across the screen: 2 ms per division at 48 kHz
 const KNOBS = [
   { x: 1260, y: 230, label: 'VOLTS/DIV', turn: -.6 }, { x: 1440, y: 230, label: 'TIME/DIV', turn: .4 },
   { x: 1260, y: 470, label: 'TRIG LEVEL', turn: 0 }, { x: 1440, y: 470, label: 'POSITION', turn: -.2 },
@@ -70,23 +70,7 @@ function paintGlass(c) {
   rrect(c, SCREEN.x0, SCREEN.y0, SCREEN.x1 - SCREEN.x0, SCREEN.y1 - SCREEN.y0, 18); c.fill();
 }
 
-// First rising zero crossing of the left channel, so that a steady tone stands still on the screen
-function trigger(w) {
-  for (let i = 1; i < w.length - SHOWN; i++) if (w[i - 1] < 0 && w[i] >= 0) return i;
-  return 0;
-}
-
-function trace(c, w, from, y) {
-  c.beginPath();
-  for (let i = 0; i < SHOWN; i++) {
-    const x = SCREEN.x0 + i * (SCREEN.x1 - SCREEN.x0) / (SHOWN - 1);
-    const v = Math.max(-4.5, Math.min(4.5, w[from + i])) || 0;
-    i ? c.lineTo(x, y - v * VOLTS) : c.moveTo(x, y - v * VOLTS);
-  }
-  [[12, 'rgba(60,255,140,.10)'], [5, 'rgba(90,255,160,.35)'], [2, '#dcffe9']].forEach(([width, color]) => {
-    c.lineWidth = width; c.strokeStyle = color; c.stroke();
-  });
-}
+const GLOW = [[12, 'rgba(60,255,140,.10)'], [5, 'rgba(90,255,160,.35)'], [2, '#dcffe9']];
 
 export default {
   name: 'Oscilloscope',
@@ -102,10 +86,7 @@ export default {
 
     c.save();
     rrect(c, SCREEN.x0, SCREEN.y0, SCREEN.x1 - SCREEN.x0, SCREEN.y1 - SCREEN.y0, 18); c.clip();
-    c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round';
-    const from = trigger(wave[0]);
-    TRACES.forEach(({ y }, ch) => trace(c, wave[ch], from, y));
-    c.globalCompositeOperation = 'source-over';
+    drawTraces(c, wave, { screen: SCREEN, ys: TRACES.map(t => t.y), volts: VOLTS, glow: GLOW });
     c.font = '500 26px "Courier New",monospace'; c.fillStyle = PHOSPHOR; c.textBaseline = 'middle'; c.textAlign = 'left';
     TRACES.forEach(({ y, label }, ch) => {
       c.fillText(label, SCREEN.x0 + 24, y - 160);
