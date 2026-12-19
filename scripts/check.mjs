@@ -116,10 +116,11 @@ try {
     let where = 'setup()';
     try {
       const art = notPromise('setup()', skin.setup?.());
-      const c = new Canvas().getContext('2d'), prepared = canvases;
+      const c = new Canvas().getContext('2d'), prepared = canvases, wave = [new Float32Array(2048), new Float32Array(2048)];
       for (let db = -62; db <= 6; db += .5) {
         where = `draw() at ${db} dB`;
-        notPromise('draw()', skin.draw(c, { db: [db, -56 - db], peak: [Math.max(db, -20), 6] }, art));
+        [db, -56 - db].forEach((d, ch) => wave[ch].forEach((_, i) => { wave[ch][i] = 10 ** (d / 20) * Math.SQRT2 * Math.sin(i / (7 + ch)); }));
+        notPromise('draw()', skin.draw(c, { db: [db, -56 - db], peak: [Math.max(db, -20), 6], wave }, art));
         if (c.depth) throw new Error('save() without its restore()');
         if (canvases > prepared) throw new Error('creates a canvas on every frame; prepare it in setup()');
       }

@@ -26,7 +26,7 @@ export default {
   view: { x: 0, y: 0, width: 1800, height: 700 },
   motion: { type: 'needle', stiffness: 300 },
   setup() { return { plate }; },
-  draw(c, { db, peak }, art) { }
+  draw(c, { db, peak, wave }, art) { }
 };
 ```
 
@@ -46,13 +46,14 @@ Any other field is rejected, so that a typing mistake does not go unnoticed.
 
 Runs once, the first time the skin is shown. Whatever it returns arrives in `draw` as `art`. Canvases, textures and `Path2D` objects are created here and never when the file loads.
 
-### `draw(c, { db, peak }, art)`
+### `draw(c, { db, peak, wave }, art)`
 
 Runs on every frame, so it should do little: paint the background, the prepared artwork and the needles.
 
 - `c` is a canvas 2D context that already uses the units of `view`, in its default state. Every `save()` needs its `restore()`.
 - `db` is the level of `[left, right]`, from −62 to +6, with the movement already applied. The sensitivity control is already added: with it at 0, a level of 0 is the digital maximum. If 0 on the real dial is below the maximum, as on a VU meter, add that difference to `db` before drawing: the Revox adds 12.
 - `peak` is the highest recent level of each channel, for peak indicators.
+- `wave` is `[left, right]`: the latest 2048 samples of each channel, oldest first, with the sensitivity already applied, so 1 is the digital maximum at a sensitivity of 0. Only waveform displays such as `oscilloscope.js` need it. In the demo, with `?level` and in the Android app, which only receives levels, it is a made-up tone whose level follows `db`.
 - The background must go well past `view`, because screens have other proportions. −9000 to +9000 is enough.
 
 ## Rules
